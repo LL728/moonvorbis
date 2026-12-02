@@ -59,3 +59,13 @@
 | README.md | 依赖锁 0.5.5、示例补 is_main、补运行环境与输入范围、用例数 79→82 |
 | CHANGELOG.md | 未发布段补两条修复 |
 | demo/moonvorbis.wasm | 随源码重编（输出与原产物逐字节相同） |
+
+## 7 推送与 CI
+
+- 回退基线：`bac05e8e908066488cb0eb62e2e262c83e08069a`（`git reset --hard bac05e8`）
+- 推送内容：`7416c54`、`5eee547`（作者均为 `LL728 <LL728@users.noreply.github.com>`）
+- 首次推送后 CI run 46912277065 **失败**：CI 装最新版 MoonBit，`--deny-warn` 报 8 处弃用
+  （`Double::from_int` x3、`Int64::from_int` x1、`Buffer::write_bytes` x4）。本机
+  moon 0.1.20261104 看不到这些告警。
+- 修复提交 `8a3d54b` 后 CI run 46913230420 **success**（check-build-test 全绿）。
+- 本地复测：82 用例 wasm-gc / js 全通过；wasm 产物与命令行产物逐字节相同。
