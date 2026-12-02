@@ -15,11 +15,11 @@ pub fn wav_encode_pcm16(
   let data_size = frames * channels * 2
   let buf = @buffer.Buffer()
   // RIFF 头
-  buf.write_bytes(b"RIFF")
+  buf.write_bytesview(b"RIFF")
   buf.write_uint_le((36 + data_size).reinterpret_as_uint())
-  buf.write_bytes(b"WAVE")
+  buf.write_bytesview(b"WAVE")
   // fmt chunk
-  buf.write_bytes(b"fmt ")
+  buf.write_bytesview(b"fmt ")
   buf.write_uint_le(16U)
   buf.write_uint16_le((1).to_uint16()) // PCM
   buf.write_uint16_le(channels.to_uint16())
@@ -28,7 +28,7 @@ pub fn wav_encode_pcm16(
   buf.write_uint16_le((channels * 2).to_uint16()) // block align
   buf.write_uint16_le((16).to_uint16()) // 位深
   // data chunk
-  buf.write_bytes(b"data")
+  buf.write_bytesview(b"data")
   buf.write_uint_le(data_size.reinterpret_as_uint())
   for f in 0..<frames {
     for ch in 0..<channels {

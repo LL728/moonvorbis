@@ -157,7 +157,7 @@ pub fn Floor0::synthesize(
 
   // 频带映射：线性频点 j 对应的 Bark 频带下标。取值非负，截断即向下取整。
   let scale : Float = Float::from_double(
-    Double::from_int(bark_map_size) / to_bark(half_rate.to_double()),
+    bark_map_size.to_double() / to_bark(half_rate.to_double()),
   )
   let band_map : Array[Int32] = []
   for j in 0..<n2 {
@@ -177,7 +177,7 @@ pub fn Floor0::synthesize(
   }
   let amplitude = memo[order]
   let amplitude_offset = self.amplitude_offset
-  let wdel : Float = Float::from_double(pi / Double::from_int(bark_map_size))
+  let wdel : Float = Float::from_double(pi / bark_map_size.to_double())
 
   let curve : Array[Float] = []
   for _ in 0..<n2 {
@@ -212,7 +212,7 @@ pub fn Floor0::synthesize(
       @math.exp(
         (
           amplitude.to_double() / (p + q).to_double().sqrt() -
-          Double::from_int(amplitude_offset)
+          amplitude_offset.to_double()
         ) *
         0.11512925,
       ),

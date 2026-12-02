@@ -157,7 +157,7 @@ pub fn VorbisStream::trim_to_granule(self : VorbisStream) -> Unit {
   for ch in 0..<self.pcm.length() {
     let cur = self.pcm[ch].length()
     // 先和当前长度比较再转换，避免 granule 超出 Int 范围时转换溢出
-    let limit = if self.last_granule > Int64::from_int(cur) {
+    let limit = if self.last_granule > cur.to_int64() {
       cur
     } else {
       self.last_granule.to_int()
