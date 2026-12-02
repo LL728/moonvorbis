@@ -37,6 +37,11 @@ pub fn Decoder::decode_packet(
   self : Decoder,
   br : BitReader,
 ) -> Result[Array[Array[Float]], String] {
+  // 空 packet 不产出样本：EOS 页里常带一个长度为 0 的收尾包，libvorbis
+  // 直接跳过。不先判长度就读位，会读穿缓冲区并抛越界。
+  if br.remaining_bits() < 1 {
+    return Ok([])
+  }
   // 音频 packet 的第一个 bit 是 packet type（0 = audio，1 = header）
   if br.read_bits(1) != 0 {
     return Err("not an audio packet")

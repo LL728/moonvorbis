@@ -189,6 +189,12 @@ pub fn decode_ogg(data : Bytes) -> Result[VorbisStream, String] {
       Err(e) => return Err(e)
     }
   }
+  // 空输入、只有半个头、或根本不是 OGG 的字节流都会走到这里：此时三个 header
+  // 没解析完，流里既没有 info 也没有 PCM，返回 Ok 会让调用方拿到一个「看起来
+  // 成功但什么都没有」的流。按 README「不支持的输入一律 Err」的约定拒绝。
+  if !stream.is_ready() {
+    return Err("no complete Vorbis header")
+  }
   stream.trim_to_granule()
   Ok(stream)
 }

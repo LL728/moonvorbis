@@ -3,6 +3,19 @@
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。版本号与日期以
 [mooncakes.io](https://mooncakes.io/docs/LL728/moonvorbis) 上的发布记录为准。
 
+## [未发布]
+
+### 修复
+
+- **EOS 页里的零长度音频 packet 越界崩溃**。有些编码器在收尾页写一个 0 字节的
+  音频 packet，`decode_packet` 不判长度就直接读 packet type，读穿缓冲区抛
+  `array element access out of bounds`（decoder.mbt）。libvorbis / stb_vorbis
+  遇到读不出 packet type 的包直接跳过，现在改为返回空帧。
+- **`decode_ogg` 对无完整头部的输入返回 `Ok`**。空字节流、只有半页的截断流、
+  非 OGG 内容在三个 header 都没解析完时，原来照样返回一个空的 `VorbisStream`，
+  调用方无从判断失败。现在按 README「不支持的输入一律 `Err`」的约定返回
+  `Err("no complete Vorbis header")`（vorbis_stream.mbt），并补了三条边界用例。
+
 ## [0.1.4] - 2026-10-17
 
 ### 修复
