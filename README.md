@@ -31,10 +31,11 @@ moon add LL728/moonvorbis
 
 下面的库示例和命令行入口都要读写文件，所以还得加上 `moonbitlang/x`——依赖不会
 跟着包传递，只加 `LL728/moonvorbis` 的话 `import "moonbitlang/x/fs"` 会报
-「containing module is not imported」：
+「containing module is not imported」。**必须锁版本 0.5.5**：0.5.6 起 `x/fs` 改用了
+MoonBit 已移除的 `Int64::to_uint`，装最新版会直接编译失败：
 
 ```bash
-moon add moonbitlang/x
+moon add moonbitlang/x@0.5.5
 ```
 
 只用 `decode_ogg` 这类纯内存接口（传 `Bytes`、收 `Result`）的话，加
@@ -61,6 +62,10 @@ import {
   "LL728/moonvorbis",
   "moonbitlang/x/fs",
 }
+
+options(
+  is_main: true,
+)
 
 // main.mbt —— 把 in.ogg 解成 16-bit PCM WAV，并打印元数据
 fn main {
@@ -186,7 +191,7 @@ Builtins：Chrome / Edge 130+、Firefox 134+，Safari 目前不支持。
 ## 测试
 
 ```bash
-moon test --target wasm-gc    # 79 个用例
+moon test --target wasm-gc    # 82 个用例
 moon test --target js         # 同一套用例，js 后端
 ```
 
@@ -273,7 +278,21 @@ python -m http.server 8000
 
 ## 限制
 
-- 只做解码，不做编码
+### 运行环境
+
+| 项 | 要求 |
+| --- | --- |
+| MoonBit | 本地实测 0.1.20261104；CI 装最新版。`moon.mod` 依赖 `moonbitlang/x@0.5.5` |
+| 后端 | `wasm-gc`（`preferred_target`）与 `js` 均实测通过；`native` 需自备 C 工具链，CI 覆盖 |
+| 浏览器 | 需 WebAssembly JS String Builtins：Chrome / Edge 130+、Firefox 134+；Safari 不支持 |
+| Python（仅验证脚本） | 3.10+，需 `numpy` 与 `soundfile` |
+
+### 输入范围
+
+- **只做解码**，不做编码，不做 Ogg 串联（多逻辑流）拼接；遇到第二个逻辑流按单流处理。
+- **无输入规模上限**，但 `decode_ogg` 是整文件一次性解码，全部 PCM 常驻内存：每声道每帧 4 字节（Float），即 44.1 kHz 单声道约 176 KB/秒、6 声道约 1 MB/秒。超大文件请改用 `VorbisStream::push_page` 边收边解。
+- **不支持的输入**一律返回 `Result` 的 `Err`（含具体原因字符串），不 panic、不静默跳过：截断的页、CRC 不符、非法 codebook 码长、residue/floor/mapping 类型越界、packet 位流读穿等。
+- 未实现的规范特性：Ogg chained streams、非 Vorbis 的 Ogg 内容、Vorbis I 之外的 profile。
 
 ## 参考与许可
 
