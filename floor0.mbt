@@ -62,6 +62,11 @@ pub fn Floor0::parse(
   if bark_map_size < 1 {
     return Err("floor0 bark map size is zero")
   }
+  // amplitude_bits 决定每帧读多少位；6 位字段最大可到 63，超过 32 既装不进
+  // Int32，也会撞上 BitReader::read_bits 的位宽断言。按非法配置拒绝。
+  if amplitude_bits > 32 {
+    return Err("floor0 amplitude_bits too large")
+  }
 
   let books : Array[Int32] = []
   for _ in 0..<book_count {

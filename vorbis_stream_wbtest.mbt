@@ -13,7 +13,53 @@ fn stream_with(pcm : Array[Array[Float]], granule : Int64) -> VorbisStream {
     decoder: None,
     pcm,
     last_granule: granule,
+    serial: None,
+    finished: false,
   }
+}
+
+///|
+/// 构造一个只有页头字段的页；用于直接驱动 push_page 的新逻辑流检测分支
+/// （命中即返回，不会走到 packet 重组，所以不需要真实的 segment/body）。
+fn page_with(serial : UInt32, header_type : Int32, granule : Int64) -> OggPage {
+  {
+    data: b"",
+    offset: 0,
+    header_type,
+    granule_position: granule,
+    serial_number: serial,
+    page_sequence: 0,
+    checksum: 0,
+    n_segments: 0,
+    body_len: 0,
+  }
+}
+
+///|
+/// serial 与第一个流不同 = 另一条逻辑流，直接忽略（不报错、不动 PCM/granule）。
+test "push_page 忽略 serial 不同的逻辑流" {
+  let stream = stream_with([[1.0, 2.0]], 2L)
+  stream.serial = Some(7U)
+  match stream.push_page(page_with(9U, 0, 999L)) {
+    Ok(_) => ()
+    Err(e) => @test.fail(e)
+  }
+  @test.assert_eq(stream.pcm()[0].length(), 2)
+  @test.assert_eq(stream.granule_position(), 2L)
+}
+
+///|
+/// 同 serial 首尾相接靠 BOS 标志识别：header 已就绪后再出现 BOS 页即停止，
+/// 该页的 granule 也不能被计入（否则会按第二个流的长度裁错 PCM）。
+test "push_page 在 header 就绪后遇到 BOS 页即停止" {
+  let stream = stream_with([[1.0]], 1L)
+  stream.serial = Some(7U)
+  match stream.push_page(page_with(7U, FLAG_BOS, 999L)) {
+    Ok(_) => ()
+    Err(e) => @test.fail(e)
+  }
+  @test.assert_eq(stream.pcm()[0].length(), 1)
+  @test.assert_eq(stream.granule_position(), 1L)
 }
 
 ///|

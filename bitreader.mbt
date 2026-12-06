@@ -69,6 +69,11 @@ pub fn BitReader::read_bit(self : BitReader) -> Int32 {
 /// 连续读取 `n` 位（LSB-first，`0 <= n <= 32`），返回无符号整数结果。
 ///
 /// 读取到的第 1 位进入结果的 bit 0（最低位），第 2 位进入 bit 1，依此类推。
+/// `n` 越界属于调用方的编程错误，用 `guard!` 直接断言；全库调用点传入的位宽
+/// 都来自已解析的头字段，且 floor0 的 `amplitude_bits` 在 `Floor0::parse` 里
+/// 已按 `<= 32` 校验，所以正常路径不会越界。
+/// 数据耗尽不属于错误：`read_bit` 越界返回 0，由调用方用 `remaining_bits()`
+/// 判断是否读穿，不会 panic。
 pub fn BitReader::read_bits(self : BitReader, n : Int32) -> Int32 {
   guard! n >= 0 && n <= 32
   let mut result = 0

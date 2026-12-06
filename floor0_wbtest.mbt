@@ -54,6 +54,18 @@ test "floor0 解析失败：order 为 0" {
 }
 
 ///|
+/// amplitude_bits 是 6 位字段（最大 63），超过 32 无法用 Int32 承载，
+/// 且会让 read_bits 的位宽断言 panic，必须在 parse 阶段拒绝。
+test "floor0 解析失败：amplitude_bits 超出 32" {
+  // order=4, rate=44100, barkmap=64, amplitude_bits=63, ampdB=5, 1 个 book
+  let br = BitReader::new(b"\x04\x44\xAC\x40\x00\x7F\x01\x00")
+  match Floor0::parse(br, floor0_test_codebooks()) {
+    Ok(_) => @test.fail("expected error")
+    Err(e) => @test.assert_eq(e, "floor0 amplitude_bits too large")
+  }
+}
+
+///|
 /// book 号超出码本表范围。
 test "floor0 解析失败：book 号越界" {
   let br = BitReader::new(b"\x04\x44\xac\x40\x00\x46\x01\x24\x00")

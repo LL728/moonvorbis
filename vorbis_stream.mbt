@@ -18,6 +18,11 @@ pub struct VorbisStream {
   priv pcm : Array[Array[Float]]
   // 已见到的最大 granule position，即流中合法的 PCM 帧总数。-1 表示未见到。
   priv mut last_granule : Int64
+  // 第一个逻辑流的 serial number；None 表示还没喂过页。
+  priv mut serial : UInt32?
+  // 第一个逻辑流是否已结束。置位后 push_page 直接忽略后续页：
+  // README 约定「遇到第二个逻辑流按单流处理」，只解第一个流。
+  priv mut finished : Bool
 }
 
 ///|
@@ -31,18 +36,42 @@ pub fn VorbisStream::new() -> VorbisStream {
     decoder: None,
     pcm: [],
     last_granule: -1L,
+    serial: None,
+    finished: false,
   }
 }
 
 ///|
 /// 喂入一个 OGG 页，按当前状态解析 header 或解码音频 packet。
+///
+/// 只解第一个逻辑流（README「遇到第二个逻辑流按单流处理」）：一旦发现后续
+/// 逻辑流的页，标记结束并忽略其后的所有页。串接（chained）文件的第二个流
+/// 因此不会把它的 identification header 当成音频 packet 交给解码器。
 pub fn VorbisStream::push_page(
   self : VorbisStream,
   page : OggPage,
 ) -> Result[Unit, String] {
+  if self.finished {
+    return Ok(())
+  }
+  match self.serial {
+    None => self.serial = Some(page.serial_number)
+    Some(first) =>
+      if page.serial_number != first {
+        // 另一条逻辑流的页（chained 拼接或复用）：第一个流之后的内容一律丢弃。
+        self.finished = true
+        return Ok(())
+      }
+  }
+  // 同一 serial 首尾相接（例如同一个文件拼两遍）时 serial 无法区分两条流，
+  // 只能靠 BOS 标志：header 已全部解析后又出现 BOS 页，说明新逻辑流开始。
+  if self.header_state >= 3 && (page.header_type & FLAG_BOS) != 0 {
+    self.finished = true
+    return Ok(())
+  }
   // granule position 记录该页结束时流中的合法 PCM 帧总数；-1 表示该页没有
   // 结束任何 packet。取最大值而非「最后见到的一个」，避免非单调的异常流把
-  // 已经解出的样本裁掉。
+  // 已经解出的样本裁掉。被忽略的页不参与统计。
   if page.granule_position >= 0L && page.granule_position > self.last_granule {
     self.last_granule = page.granule_position
   }

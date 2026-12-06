@@ -191,7 +191,7 @@ Builtins：Chrome / Edge 130+、Firefox 134+，Safari 目前不支持。
 ## 测试
 
 ```bash
-moon test --target wasm-gc    # 82 个用例
+moon test --target wasm-gc    # 90 个用例
 moon test --target js         # 同一套用例，js 后端
 ```
 
@@ -289,10 +289,10 @@ python -m http.server 8000
 
 ### 输入范围
 
-- **只做解码**，不做编码，不做 Ogg 串联（多逻辑流）拼接；遇到第二个逻辑流按单流处理。
-- **无输入规模上限**，但 `decode_ogg` 是整文件一次性解码，全部 PCM 常驻内存：每声道每帧 4 字节（Float），即 44.1 kHz 单声道约 176 KB/秒、6 声道约 1 MB/秒。超大文件请改用 `VorbisStream::push_page` 边收边解。
+- **只做解码**，不做编码，不做 Ogg 串联（多逻辑流）拼接；遇到第二个逻辑流按单流处理：解码到第一个流的 EOS 即停止，其后的逻辑流整段忽略（`VorbisStream` 用 `FLAG_BOS` / serial 识别新流）。
+- **无输入规模上限，但 PCM 全量驻留内存**：`decode_ogg` 与逐页喂入的 `VorbisStream::push_page` 都把解出的样本累积在流对象里，每声道每帧 4 字节（Float），44.1 kHz 单声道约 176 KB/秒、立体声约 352 KB/秒、6 声道约 1 MB/秒，1 分钟 44.1 kHz 立体声约 20 MB。`push_page` 只省掉「整文件读入内存」，不降低 PCM 占用；当前没有取走并清空已解样本的接口，长音频请按段自行切分文件解码。
 - **不支持的输入**一律返回 `Result` 的 `Err`（含具体原因字符串），不 panic、不静默跳过：截断的页、CRC 不符、非法 codebook 码长、residue/floor/mapping 类型越界、packet 位流读穿等。
-- 未实现的规范特性：Ogg chained streams、非 Vorbis 的 Ogg 内容、Vorbis I 之外的 profile。
+- 未实现的规范特性：Ogg chained streams 的完整播放（只解第一个逻辑流）、非 Vorbis 的 Ogg 内容、Vorbis I 之外的 profile。
 
 ## 参考与许可
 

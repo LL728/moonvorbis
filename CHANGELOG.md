@@ -3,6 +3,40 @@
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。版本号与日期以
 [mooncakes.io](https://mooncakes.io/docs/LL728/moonvorbis) 上的发布记录为准。
 
+## [0.1.9] - 2026-12-06
+
+### 修复
+
+- **chained Ogg（多逻辑流拼接）解码失败**。`VorbisStream::push_page` 在三个 header
+  解析完后把所有 packet 无条件交给 `decode_packet`，而第二个逻辑流的 BOS 页带来新的
+  identification header（packet type 位非 0），整个文件因此报 `not an audio packet`。
+  现在按 README「遇到第二个逻辑流按单流处理」的既有约定，只解第一个逻辑流：serial
+  变化、或 header 已就绪后又出现 `FLAG_BOS` 页，即标记结束并忽略其后所有页（也不参与
+  granule 统计）。把两个合法文件首尾相接，解码结果与单流逐字节相同
+  （WAV SHA-256 `8aee7414…605ae`）。
+- **floor0 `amplitude_bits` 未校验上界会 panic**。该字段占 6 位（最大 63），
+  此前直接传给 `BitReader::read_bits`，> 32 时命中位宽断言抛异常，违反「非法输入
+  返回 Err、不 panic」的约定。现在 `Floor0::parse` 对 > 32 返回
+  `floor0 amplitude_bits too large`。
+
+### 测试
+
+- 新增「串联两个逻辑流只解第一个」用例；新增 `wasm_api_wbtest.mbt`（合法输入产出
+  WAV、非法 base64 / 非 OGG 返回空串）；新增 floor0 `amplitude_bits` 越界用例；
+  `bitreader.mbt` 的用例从 `moonvorbis_wbtest.mbt` 迁到独立的
+  `bitreader_wbtest.mbt`；`vorbis_stream_wbtest.mbt` 补两条新逻辑流检测用例。
+  用例 84 → 90。
+
+### 文档
+
+- README 输入范围写明 `VorbisStream::push_page` 只解决「分块读入」，PCM 仍全量驻留
+  内存（1 分钟 44.1 kHz 立体声约 20 MB），长音频需按段自行切分解码。
+- `BitReader::read_bits` 注明 `n` 越界是调用方编程契约（`guard!`），数据耗尽不 panic。
+
+### 构建
+
+- 重建 `demo/moonvorbis.wasm` 并重新注入 `third_party_notices` 段（64145 → 64695 字节）。
+
 ## [0.1.8] - 2026-12-06
 
 ### 修复
@@ -131,3 +165,4 @@
 [0.1.2]: https://github.com/LL728/moonvorbis/releases/tag/v0.1.2
 [0.1.1]: https://mooncakes.io/docs/LL728/moonvorbis
 [0.1.0]: https://mooncakes.io/docs/LL728/moonvorbis
+
