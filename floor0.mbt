@@ -1,5 +1,9 @@
 // floor0.mbt
 //
+// 本文件的 @math.exp / @math.atan（下方 gain 计算）来自 moonbitlang/core，
+// 其实现源自 fdlibm（Sun Microsystems，经 V8 转写）。编译进 wasm 后属于
+// 二进制再分发，须随附版权声明与许可全文，见仓库根目录 THIRD_PARTY_NOTICES.md。
+//
 // Vorbis floor 0：用 LSP（线谱对）系数描述频谱包络。
 //
 // floor 1 用一组关键点插值出包络，floor 0 则每帧给出 order 个 LSP 系数和一个

@@ -1,5 +1,9 @@
 // codebook.mbt
 //
+// 本文件调用 @math.scalbnf，来自 moonbitlang/core；core 中部分数学函数源自
+// fdlibm（Sun Microsystems，经 V8 转写），二进制分发须随附声明，见
+// THIRD_PARTY_NOTICES.md。
+//
 // Vorbis codebook 解析。
 //
 // codebook 是 Vorbis setup header 里最复杂的数据结构，用于 Huffman 解码与

@@ -318,6 +318,28 @@ python -m http.server 8000
 | moonbitlang/core | <https://github.com/moonbitlang/core> | Apache-2.0 | 缓冲区、base64、UTF-8 解码与数学函数；随 MoonBit 工具链提供 |
 | moonbitlang/x | <https://github.com/moonbitlang/x> | Apache-2.0 | 只有命令行入口用到（`moonbitlang/x/fs`）；解码库本身不依赖 |
 
+### 二进制分发：必须随附第三方声明
+
+`demo/moonvorbis.wasm` 是**二进制再分发物**。它静态链接了 core 的 `@math.exp`、
+`@math.atan`、`@math.sinf`/`cosf`，而 core 的这些实现对源自 **fdlibm**
+（Sun Microsystems，经 V8 转写）。fdlibm 的许可条件是「notice is preserved」，
+V8 的 BSD-3-Clause 要求二进制分发在文档中复现版权声明与免责声明。
+
+因此：
+
+- **仓库根目录的 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 载有 fdlibm、
+  V8、MoonBit core 的版权声明与许可全文**，分发 wasm 时必须一并提供；
+- wasm 二进制末尾附有名为 `third_party_notices` 的 WebAssembly 自定义段，
+  内含指向该文件的机读指引，可用
+  `python tools/add_notice_section.py --verify demo/moonvorbis.wasm` 复核；
+- 重新构建 wasm 后必须执行一次
+  `python tools/add_notice_section.py demo/moonvorbis.wasm`
+  注入该段，CI 会校验（见 `.github/workflows/ci.yml`）。
+
+核对方法（评审可自行复现）：对 wasm 做静态字节扫描，可检出 `e_exp.c` 的
+`invln2`（0x3ff71547652b82fe）、P1–P5 系数，以及 `e_hypot.c` 的掩码
+0x7fe0000000000000。
+
 仓库内的测试素材与产物均为本项目自行生成，不含任何第三方素材：
 
 | 文件 | 来源 |

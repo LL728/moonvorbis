@@ -3,6 +3,19 @@
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。版本号与日期以
 [mooncakes.io](https://mooncakes.io/docs/LL728/moonvorbis) 上的发布记录为准。
 
+## [0.1.6] - 2026-12-06
+
+### 修复
+
+- **二进制分发的第三方声明义务缺失**。`demo/moonvorbis.wasm` 静态链接了
+  MoonBit core 中源自 fdlibm（Sun Microsystems，经 V8 转写）的 `exp`，
+  而全树与 wasm 均未附带该许可要求保留的版权声明。现补齐三处载体：
+  - 新增 `THIRD_PARTY_NOTICES.md`，含 fdlibm、V8、MoonBit core 的版权声明与许可全文；
+  - `demo/moonvorbis.wasm` 内新增 `third_party_notices` 自定义段，由
+    `tools/add_notice_section.py` 注入，可机读复核；
+  - CI 新增「第三方声明随附义务」步骤，守住文档与二进制两个载体。
+  README 与 `floor0.mbt`/`codebook.mbt` 补来源说明。
+
 ## [0.1.5] - 2026-12-02
 
 ### 修复
