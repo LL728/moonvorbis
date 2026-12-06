@@ -3,6 +3,19 @@
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。版本号与日期以
 [mooncakes.io](https://mooncakes.io/docs/LL728/moonvorbis) 上的发布记录为准。
 
+## [0.1.8] - 2026-12-06
+
+### 修复
+
+- **位读取越界会抛异常**。`BitReader::read_bit` 在数据耗尽时读越界，抛
+  `array element access out of bounds`，与功能规格 F1「越界必须返回错误或 0，
+  不能 panic」冲突。现在越界返回 0 且不推进位置，截断包由上层按数据不足处理。
+  补两条用例（越界返回 0、`read_bits(32)` 上界）。
+- `residue.mbt` 的注释与代码对齐：type 2 的 `actual_size` 是 `n * ch`
+  （`n` 为每声道目标长度），不是 `n * 2`。
+- 重建 `demo/moonvorbis.wasm` 并重新注入 `third_party_notices` 段。
+  解码 `demo/sample.ogg` 的输出与改动前逐字节相同（SHA-256 一致）。
+
 ## [0.1.7] - 2026-12-06
 
 ### 文档

@@ -52,7 +52,13 @@ pub fn BitReader::seek(self : BitReader, pos : Int32) -> Unit {
 
 ///|
 /// 读取 1 位，返回 0 或 1（LSB-first）。
+///
+/// 越界时返回 0 而不是抛越界：截断的 packet 在上层按「数据不足」处理
+/// （`remaining_bits()` 由调用方自判），不能让一个坏包把解码进程带崩。
 pub fn BitReader::read_bit(self : BitReader) -> Int32 {
+  if self.pos >= self.total_bits() {
+    return 0
+  }
   let byte = self.data.unsafe_get(self.pos >> 3).to_int()
   let shift = self.pos & 7
   self.pos += 1

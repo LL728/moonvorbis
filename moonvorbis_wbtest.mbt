@@ -67,6 +67,25 @@ test "byte_align 已在边界时不移动" {
 }
 
 ///|
+/// 越界读返回 0 而不是抛越界（功能规格 §1 F1 的硬约束：不能 panic）。
+test "read_bit 越界返回 0 不 panic" {
+  let br = BitReader::new(b"\x01")
+  @test.assert_eq(br.read_bits(8), 1)
+  @test.assert_eq(br.remaining_bits(), 0)
+  @test.assert_eq(br.read_bit(), 0)
+  @test.assert_eq(br.read_bits(8), 0)
+  // 越界读不改动位置，调用方仍可用 remaining_bits() 判断数据是否耗尽
+  @test.assert_eq(br.tell(), 8)
+}
+
+///|
+/// n = 32 是 read_bits 的合法上界，结果按 Int32 解释（全 1 即 -1）。
+test "read_bits 32 位上界" {
+  let br = BitReader::new(b"\xFF\xFF\xFF\xFF")
+  @test.assert_eq(br.read_bits(32), -1)
+}
+
+///|
 /// `decode_ogg` 端到端：内含完整 Ogg 容器（BOS/EOS 页、三个包头、
 /// 4 个音频 packet、末尾一个 0 字节收尾包）。断言整条链路——容器解析、
 /// 头解析、packet 解码、granule 裁剪——都走通，且空收尾包不炸。

@@ -74,7 +74,7 @@ pub fn Residue::parse(br : BitReader) -> Result[Residue, String] {
 
 ///|
 /// 解码 residue，把残差累加到各声道 target。
-/// `n` 是半块大小；type 2 的 actual_size 为 n*2，其余为 n。
+/// `n` 是每声道的目标长度（半块大小）；type 2 的 actual_size 为 n*ch，其余为 n。
 /// type 2 且多声道时，VQ 系数按声道交错分配（立体声耦合）。
 /// `skip[c]` 非零时跳过该声道的 VQ 数据（classbook 码字仍然读取）。
 pub fn Residue::decode(
