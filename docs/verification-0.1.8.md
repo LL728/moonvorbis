@@ -64,7 +64,19 @@ silent1-6ch-44100  22050/22050帧 6ch  +1.000 +1.000 +1.000 +1.000 +1.000
 silent1-8ch-48000  24000/24000帧 8ch  +1.000 +1.000 +1.000 +0.999 +1.000 +1.000
 ```
 
-## 5 本轮未重跑
+## 5 三组 sweep 复测（本轮实跑）
 
-- `tools/residue_sweep.py`（14 组）/ `floor0_sweep.py`（9 组）/ `granule_sweep.py`（12 组）：
-  沿用 2026-12-02 记录（corr 1.000000）。需重跑可执行对应脚本。
+三组全部重跑，用例数与 2026-12-02 记录一致，结论相同。
+
+| 脚本 | 用例数 | 结果 |
+|---|---|---|
+| `tools/residue_sweep.py` | **14** | 全部通过，corr 1.000000（覆盖 type 0/1/2 × 1ch/2ch × partition 4/8 × dim 2/4 × sequence_p） |
+| `tools/floor0_sweep.py` | **9** | 全部通过，corr 1.000000（order 2–5 × 1ch/2ch × 22050/44100Hz × bark 32/64；1 组两边皆静音） |
+| `tools/granule_sweep.py` | **12** | 全部通过，帧数与 libvorbis 逐个相等（packets 2/4/7 × trim 0/1/5/17） |
+
+三组用例数由 `grep -c "OK"` 独立统计确认，非从旧记录抄录。
+
+### 说明
+
+- residue sweep 覆盖了**真实文件走不到的分支**：libvorbis 自 1.0 起只用 floor 1 与 residue type 1/2，floor 0 仅 pre-1.0 beta 用过；stb_vorbis 解析到 floor 0 直接返回不支持。这些素材由 `tools/vorbisgen.py` 按规范拼比特流生成，判据是「本实现与 libvorbis 都接受且 PCM 一致」。
+- floor0 sweep 中「幅度 0」那一组两边都是静音，相关系数无定义，按「两边皆静音」判定通过，不计入相关系数统计。
