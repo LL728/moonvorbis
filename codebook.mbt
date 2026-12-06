@@ -23,21 +23,37 @@ fn ilog(v : Int32) -> Int32 {
 }
 
 ///|
-/// 整数幂 `base^exp`。
-fn pow_int(base : Int32, exp : Int32) -> Int32 {
-  let mut result = 1
+/// `base^exp <= limit`：乘法一旦超过 `limit` 就立即返回，用 Int64 累乘避免
+/// Int32 溢出，同时让指数很大时也能在几步内退出（底数 >= 2 时最多约
+/// log2(limit) 次乘法）。
+fn pow_le(base : Int32, exp : Int32, limit : Int32) -> Bool {
+  let mut p : Int64 = 1
+  let bound = limit.to_int64()
   for _ in 0..<exp {
-    result = result * base
+    p = p * base.to_int64()
+    if p > bound {
+      return false
+    }
   }
-  result
+  true
 }
 
 ///|
 /// lookup type 1 的 lookup values 数量：最大的 `r` 使 `r^dim <= entries`（即 floor(entries^(1/dim))）。
 /// 用整数运算避免浮点误差。
+///
+/// `dim <= 0` 时 `pow(x, 0)` 恒为 1、循环条件永真，必须先用守卫挡掉；
+/// 解析期 `Codebook::parse` 已拒绝 `dimensions == 0`，这里兜底直接调用。
 fn lookup1_values(entries : Int32, dim : Int32) -> Int32 {
+  if dim <= 0 || entries <= 0 {
+    return 0
+  }
+  // dim = 1 时 r 就等于 entries，逐次 +1 会白跑 entries 次。
+  if dim == 1 {
+    return entries
+  }
   let mut r = 0
-  while pow_int(r + 1, dim) <= entries {
+  while pow_le(r + 1, dim, entries) {
     r += 1
   }
   r
@@ -90,6 +106,12 @@ pub fn Codebook::parse(br : BitReader) -> Result[Codebook, String] {
     return Err("bad codebook sync")
   }
   let dimensions = br.read_bits(16)
+  // dimensions 为 0 的 codebook 没有意义：lookup type 1 会在 lookup1_values
+  // 里因 pow(x, 0) 恒为 1 而无法退出（解析期死循环，DoS）。floor0/residue 的
+  // dimensions is zero 守卫要到解码阶段才执行，来不及，必须在这里拒绝。
+  if dimensions == 0 {
+    return Err("codebook dimensions is zero")
+  }
   let entries = br.read_bits(24)
   let ordered = br.read_bits(1)
   let sparse = if ordered == 1 { 0 } else { br.read_bits(1) }

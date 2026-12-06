@@ -7,6 +7,15 @@
 
 ### 修复
 
+- **codebook `dimensions` 为 0 时解析期死循环（DoS）**。`Codebook::parse` 读完
+  16 位 `dimensions` 后未校验非零，而 lookup type 1 会调用
+  `lookup1_values(entries, dim)`；`dim = 0` 时 `pow_int(x, 0)` 恒为 1，循环条件
+  永真。floor0 / residue 的 `dimensions is zero` 守卫在解码阶段才执行，来不及。
+  现在解析期直接返回 `codebook dimensions is zero`；`lookup1_values` 另加
+  `dim <= 0 || entries <= 0` 兜底，并改用提前退出的 Int64 乘法（`pow_le`）判断
+  幂次，避免 Int32 溢出导致的误判与超长迭代。实测：把 `demo/sample.ogg` 中
+  lookup type 1 的码本（offset 1672，dim=8/entries=6561）改成 dim=0 并重算全部
+  页 CRC，修复前 45 秒仍未退出（强杀），修复后 0.26 秒返回 Err。
 - **chained Ogg（多逻辑流拼接）解码失败**。`VorbisStream::push_page` 在三个 header
   解析完后把所有 packet 无条件交给 `decode_packet`，而第二个逻辑流的 BOS 页带来新的
   identification header（packet type 位非 0），整个文件因此报 `not an audio packet`。
@@ -24,8 +33,8 @@
 - 新增「串联两个逻辑流只解第一个」用例；新增 `wasm_api_wbtest.mbt`（合法输入产出
   WAV、非法 base64 / 非 OGG 返回空串）；新增 floor0 `amplitude_bits` 越界用例；
   `bitreader.mbt` 的用例从 `moonvorbis_wbtest.mbt` 迁到独立的
-  `bitreader_wbtest.mbt`；`vorbis_stream_wbtest.mbt` 补两条新逻辑流检测用例。
-  用例 84 → 90。
+  `bitreader_wbtest.mbt`；`vorbis_stream_wbtest.mbt` 补两条新逻辑流检测用例；
+  `codebook_wbtest.mbt` 补 dimensions 为 0 的用例。用例 84 → 91。
 
 ### 文档
 
@@ -35,7 +44,7 @@
 
 ### 构建
 
-- 重建 `demo/moonvorbis.wasm` 并重新注入 `third_party_notices` 段（64145 → 64695 字节）。
+- 重建 `demo/moonvorbis.wasm` 并重新注入 `third_party_notices` 段（64224 → 64774 字节）。
 
 ## [0.1.8] - 2026-12-06
 
@@ -165,4 +174,5 @@
 [0.1.2]: https://github.com/LL728/moonvorbis/releases/tag/v0.1.2
 [0.1.1]: https://mooncakes.io/docs/LL728/moonvorbis
 [0.1.0]: https://mooncakes.io/docs/LL728/moonvorbis
+
 

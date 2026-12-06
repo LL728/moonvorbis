@@ -105,6 +105,20 @@ test "codebook 解析失败：sync 错误" {
 }
 
 ///|
+/// dimensions 为 0 的 codebook 必须在解析期拒绝：lookup type 1 会进入
+/// lookup1_values，而 dim=0 时 pow(x,0) 恒为 1，循环条件永真（解析期死循环）。
+/// 字节流：sync=0x564342、dimensions=0、entries=8、unordered non-sparse、
+/// 8 个码长(1)、lookup type 1；修复前这条用例不会返回。
+test "codebook 解析失败：dimensions 为 0 不死循环" {
+  let data = b"\x42\x43\x56\x00\x00\x08\x00\x00\x84\x10\x42\x08\x21\x04" +
+    b"\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+  match Codebook::parse(BitReader::new(data)) {
+    Ok(_) => @test.fail("expected dimensions error")
+    Err(e) => @test.assert_eq(e, "codebook dimensions is zero")
+  }
+}
+
+///|
 /// sequence_p（lattice codebook）：码字内部逐分量累加，累加器每个 entry 归零。
 /// 两个码本除 sequence 位外完全相同。原始 multiplicands [1,2,3,1]、delta=2^-7，
 /// 即 [2^-7, 2^-6, 1.5*2^-6, 2^-7]。
