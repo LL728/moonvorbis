@@ -321,9 +321,15 @@ python -m http.server 8000
 ### 二进制分发：必须随附第三方声明
 
 `demo/moonvorbis.wasm` 是**二进制再分发物**。它静态链接了 core 的 `@math.exp`、
-`@math.atan`、`@math.sinf`/`cosf`，而 core 的这些实现对源自 **fdlibm**
-（Sun Microsystems，经 V8 转写）。fdlibm 的许可条件是「notice is preserved」，
-V8 的 BSD-3-Clause 要求二进制分发在文档中复现版权声明与免责声明。
+`@math.atan`、`@math.cos`、`@math.sinf`/`cosf` 与 `@math.scalbnf`，调用点在
+`floor0.mbt`、`window.mbt`、`mdct.mbt`、`codebook.mbt`；而 core 的 `exp`、
+`scalbn`、`hypot` 源自 **fdlibm**（Sun Microsystems，经 V8 / FreeBSD 转写）。
+fdlibm 的许可条件是「notice is preserved」，V8 的 BSD-3-Clause 要求二进制分发
+在文档中复现版权声明与免责声明。
+
+**只在上面写「依赖是 Apache-2.0」不足以履行这个义务**：core 整体虽是 Apache-2.0，
+但其中部分源文件是 fdlibm 衍生物，它们随 wasm 一起被静态链接、被再分发；义务跟着
+被链接的代码走，不因为它属于「外部依赖」而消失。
 
 因此：
 

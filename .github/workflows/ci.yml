@@ -68,6 +68,13 @@ jobs:
           # 1 文档载体必须在，且包含 fdlibm 与 V8 的关键条文
           test -f THIRD_PARTY_NOTICES.md
           grep -q "Sun Microsystems" THIRD_PARTY_NOTICES.md
-          grep -q "this notice" THIRD_PARTY_NOTICES.md
+          grep -q "provided that this notice" THIRD_PARTY_NOTICES.md
+          grep -q "is preserved" THIRD_PARTY_NOTICES.md
+          grep -q "Redistribution and use in source and binary forms" THIRD_PARTY_NOTICES.md
+          grep -q "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS" THIRD_PARTY_NOTICES.md
+          # 引入 fdlibm 衍生实现的源文件必须被点名，防止义务来源被悄悄抹掉
+          for f in floor0.mbt window.mbt mdct.mbt codebook.mbt; do
+            grep -q "$f" THIRD_PARTY_NOTICES.md
+          done
           # 2 二进制载体必须在：wasm 内的 custom section
           python3 tools/add_notice_section.py --verify demo/moonvorbis.wasm

@@ -3,6 +3,19 @@
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。版本号与日期以
 [mooncakes.io](https://mooncakes.io/docs/LL728/moonvorbis) 上的发布记录为准。
 
+## [0.1.7] - 2026-12-06
+
+### 文档
+
+- 补齐 `THIRD_PARTY_NOTICES.md` 的义务来源清单：补入 `codebook.mbt` 的
+  `@math.scalbnf`（core 的 `math/scalbn.mbt` 头部标注源自 FreeBSD `e_powf.c`，
+  同为 Sun 版权）与 `floor0.mbt` 的 `@math.cos`，并给出可直接运行的十六进制
+  常量扫描脚本；补记注入脚本的幂等性与「注入前后解码输出逐字节相同」的证据。
+- README 说明为什么只声明「依赖是 Apache-2.0」不足以履行 fdlibm / V8 的
+  二进制声明义务。
+- CI 的「第三方声明随附义务」门禁增加 V8 三条款条文与四个调用源文件的断言。
+  0.1.6 的包内已带声明段，本版只补文档与门禁，wasm 字节未变。
+
 ## [0.1.6] - 2026-12-06
 
 ### 修复

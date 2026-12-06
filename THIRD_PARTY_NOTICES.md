@@ -9,9 +9,35 @@ V8 / FreeBSD 转写。这些许可要求**二进制分发时在文档中复现�
 
 核对方式（可复现）：对 `demo/moonvorbis.wasm` 做静态字节扫描，可检出
 `e_exp.c` 的 `invln2`(0x3ff71547652b82fe)、`ln2_lo`(0x3dea39ef35793c76)
-以及 P1–P5 系数；`e_hypot.c` 的掩码 0x7fe0000000000000。这些常量是 fdlibm
-实现的指纹。来源调用链：`floor0.mbt` 的 `@math.exp` / `@math.atan`，
-`window.mbt` 与 `mdct.mbt` 的 `@math.sinf` / `@math.cosf`。
+以及 P1–P5 系数（0x3fc555555555553e / 0xbf66c16c16bebd93 / 0x3f11566aaf25de2c /
+0xbebbbd41c5d26bf1 / 0x3e66376972bea4d0），还有 `e_hypot.c` 的掩码
+0x7fe0000000000000。这些常量是 fdlibm 实现的指纹。wasm 按 IEEE-754 小端存放
+双精度常量，用下面的脚本即可逐项复核（全部为 `True` 才说明确实链接了这些实现）：
+
+```python
+import struct
+
+D = open("demo/moonvorbis.wasm", "rb").read()
+for v in (
+    0x3FF71547652B82FE, 0x3DEA39EF35793C76,
+    0x3FC555555555553E, 0xBF66C16C16BEBD93,
+    0x3F11566AAF25DE2C, 0xBEBBBD41C5D26BF1,
+    0x3E66376972BEA4D0, 0x7FE0000000000000,
+):
+    print(f"{v:#018x}", struct.pack("<Q", v) in D)
+```
+
+本项目通过 `@math.*` 引入这些实现的具体位置：
+
+| 源文件 | 调用 | 说明 |
+| --- | --- | --- |
+| `floor0.mbt` | `@math.exp`（gain 计算）、`@math.atan`、`@math.cos` | `exp` 即上述 `e_exp.c` 指纹的来源 |
+| `window.mbt` | `@math.sinf` | Vorbis 加窗 |
+| `mdct.mbt` | `@math.cosf` | IMDCT |
+| `codebook.mbt` | `@math.scalbnf` | core 的 `math/scalbn.mbt` 头部标注源自 FreeBSD `e_powf.c`，同为 Sun 版权 |
+
+`atan` / `cos` / `sinf` / `cosf` 在 core 中按 Apache-2.0 提供，源文件未单独标注
+第三方来源；列入上表只是为了覆盖全部 `@math` 调用点，纳入本声明不改变其许可。
 
 ---
 
@@ -25,9 +51,11 @@ V8 / FreeBSD 转写。这些许可要求**二进制分发时在文档中复现�
 
 ### 1.1 fdlibm（Sun Microsystems）—— 经 V8 / FreeBSD 转写
 
-MoonBit core 的 `double/exp.mbt`、`double/pow_nonjs.mbt`、`math/hypot.mbt`
-改编自 V8，V8 又改编自 fdlibm。本项目 wasm 中实际链接的是 `exp`（另有 `atan`、
-`sinf`、`cosf`、`cos` 路径），因此下列声明适用。
+MoonBit core 的 `math/exp.mbt`（core NOTICE 中记作 `double/exp.mbt`）、
+`math/pow_nonjs.mbt`、`math/hypot.mbt` 改编自 V8，V8 又改编自 fdlibm；
+`math/scalbn.mbt` 头部标注源自 FreeBSD `e_powf.c`，同样是 Sun 版权代码。
+本项目 wasm 中实际链接的是 `exp`、`scalbnf`、`hypot`（另有 `atan`、`sinf`、
+`cosf`、`cos` 路径），因此下列声明适用。
 
 fdlibm 许可原文：
 
@@ -104,3 +132,8 @@ python tools/add_notice_section.py --verify demo/moonvorbis.wasm
 ```
 
 复核。删除该段会违反 fdlibm「notice is preserved」的要求。
+
+脚本幂等：先剥离同名旧段再追加，连续执行多次字节不变。注入前后用
+`node tools/wasm_smoke.mjs` 解同一个 `demo/sample.ogg`，得到的 WAV 逐字节相同
+（SHA-256 `8aee7414a248bd481e7c0d0e48a5a490ac4652a27bd08050cdfe154d5e8605ae`），
+证明自定义段不影响解码行为。
