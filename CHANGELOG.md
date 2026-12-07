@@ -34,7 +34,15 @@
   WAV、非法 base64 / 非 OGG 返回空串）；新增 floor0 `amplitude_bits` 越界用例；
   `bitreader.mbt` 的用例从 `moonvorbis_wbtest.mbt` 迁到独立的
   `bitreader_wbtest.mbt`；`vorbis_stream_wbtest.mbt` 补两条新逻辑流检测用例；
-  `codebook_wbtest.mbt` 补 dimensions 为 0 的用例。用例 84 → 91。
+  `codebook_wbtest.mbt` 补 dimensions 为 0 的用例；新增「串联 serial 不同的两个
+  逻辑流只解第一个」端到端用例（此前 serial 分支只有单元测试覆盖，端到端只覆盖
+  同 serial 拼接）。用例 84 → 92。
+
+### 行为变更
+
+- **codebook `dimensions = 0` 现在在解析期就返回 `Err`**。此前只要该码本恰好
+  没被解码路径用到，仍能正常解码；现在一律拒绝。这类码本本身违反规范，已知
+  编码器不会产生，但若存在依赖它的存量文件，会从「能解码」变为「返回 Err」。
 
 ### 文档
 

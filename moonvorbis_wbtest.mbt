@@ -111,3 +111,95 @@ test "decode_ogg 非法输入走 Err 不崩" {
     Err(_) => ()
   }
 }
+
+///|
+/// 把一份合法 Ogg 里所有页的 serial number 改掉，并重算每页 CRC。
+///
+/// 用于构造「两个 serial 不同的逻辑流首尾相接」——那是两个独立录制的文件
+/// 被拼接的形态，与同一文件重复拼接（serial 相同）走的是不同的识别路径：
+/// 前者靠 serial 变化发现新流，后者靠 BOS 标志发现新流。
+fn retag_serial(src : Bytes, new_serial : UInt32) -> Bytes {
+  let out = Buffer()
+  let mut i = 0
+  while i + 27 <= src.length() {
+    if src[i] != b'O' ||
+      src[i + 1] != b'g' ||
+      src[i + 2] != b'g' ||
+      src[i + 3] != b'S' {
+      i += 1
+      continue
+    }
+    let n_segments = src[i + 26].to_int()
+    let mut body_len = 0
+    for k in 0..<n_segments {
+      body_len += src[i + 27 + k].to_int()
+    }
+    let total = 27 + n_segments + body_len
+    if i + total > src.length() {
+      break
+    }
+    // 逐字节复制该页：serial（页头 14..18）就地替换，CRC 字段（22..26）先置 0
+    let fixed = Buffer()
+    for k in 0..<14 {
+      fixed.write_byte(src[i + k])
+    }
+    for k in 0..<4 {
+      fixed.write_byte((new_serial >> (8 * k)).to_byte())
+    }
+    for k in 18..<22 {
+      fixed.write_byte(src[i + k])
+    }
+    for _ in 0..<4 {
+      fixed.write_byte(b'\x00')
+    }
+    for k in 26..<total {
+      fixed.write_byte(src[i + k])
+    }
+    let with_serial = fixed.to_bytes()
+    // CRC 字段（22..26）在计算时当作 4 个 0 字节
+    let crc = ogg_crc32_update(0U, with_serial, 0, 22)
+    let crc = ogg_crc32_update(crc, b"\x00\x00\x00\x00", 0, 4)
+    let crc = ogg_crc32_update(crc, with_serial, 26, total - 26)
+    for k in 0..<22 {
+      out.write_byte(with_serial[k])
+    }
+    for k in 0..<4 {
+      out.write_byte((crc >> (8 * k)).to_byte())
+    }
+    for k in 26..<total {
+      out.write_byte(with_serial[k])
+    }
+    i += total
+  }
+  out.to_bytes()
+}
+
+///|
+/// 串联两个 serial 不同的逻辑流：仍只解第一个，PCM 与单流完全一致。
+///
+/// 与「同一文件重复拼接」（serial 相同，靠 BOS 标志识别）是不同的识别路径，
+/// 两条路径都要有端到端覆盖——只有单元测试覆盖了 serial 分支。
+test "decode_ogg 串联 serial 不同的两个逻辑流只解第一个" {
+  let single = match decode_ogg(ogg_sample()) {
+    Ok(s) => s
+    Err(e) => {
+      @test.fail(e)
+      return
+    }
+  }
+  let chained = ogg_sample() + retag_serial(ogg_sample(), 0xAABBCCDDU)
+  let both = match decode_ogg(chained) {
+    Ok(s) => s
+    Err(e) => {
+      @test.fail(e)
+      return
+    }
+  }
+  @test.assert_eq(both.is_ready(), true)
+  @test.assert_eq(both.channels(), single.channels())
+  @test.assert_eq(both.sample_rate(), single.sample_rate())
+  @test.assert_eq(both.pcm()[0].length(), single.pcm()[0].length())
+  @test.assert_eq(both.pcm()[1].length(), single.pcm()[1].length())
+  // 第二个流的 granule 不能污染第一个流的裁剪长度
+  @test.assert_eq(both.granule_position(), single.granule_position())
+}

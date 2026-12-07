@@ -2,27 +2,27 @@
 package "LL728/moonvorbis"
 
 // Values
-pub const FLAG_BOS : Int = 0x02
+pub const FLAG_BOS : Int32 = 0x02
 
-pub const FLAG_CONTINUED : Int = 0x01
+pub const FLAG_CONTINUED : Int32 = 0x01
 
-pub const FLAG_EOS : Int = 0x04
+pub const FLAG_EOS : Int32 = 0x04
 
-pub fn compute_window(Int) -> Array[Float]
+pub fn compute_window(Int32) -> Array[Float]
 
 pub fn decode_ogg(Bytes) -> Result[VorbisStream, String]
 
 pub fn decode_ogg_base64(String) -> String
 
-pub fn inverse_mdct(Array[Float], Int) -> Unit
+pub fn inverse_mdct(Array[Float], Int32) -> Unit
 
-pub fn ogg_crc32(Bytes) -> UInt
+pub fn ogg_crc32(Bytes) -> UInt32
 
-pub fn ogg_crc32_update(UInt, Bytes, Int, Int) -> UInt
+pub fn ogg_crc32_update(UInt32, Bytes, Int32, Int32) -> UInt32
 
 pub fn parse_modes(BitReader) -> Result[Array[Mode], String]
 
-pub fn wav_encode_pcm16(Array[Array[Float]], Int) -> Bytes
+pub fn wav_encode_pcm16(Array[Array[Float]], Int32) -> Bytes
 
 // Errors
 
@@ -30,31 +30,31 @@ pub fn wav_encode_pcm16(Array[Array[Float]], Int) -> Bytes
 type BitReader
 pub fn BitReader::byte_align(Self) -> Unit
 pub fn BitReader::new(Bytes) -> Self
-pub fn BitReader::read_bit(Self) -> Int
-pub fn BitReader::read_bits(Self, Int) -> Int
-pub fn BitReader::remaining_bits(Self) -> Int
-pub fn BitReader::seek(Self, Int) -> Unit
-pub fn BitReader::skip(Self, Int) -> Unit
-pub fn BitReader::tell(Self) -> Int
-pub fn BitReader::total_bits(Self) -> Int
+pub fn BitReader::read_bit(Self) -> Int32
+pub fn BitReader::read_bits(Self, Int32) -> Int32
+pub fn BitReader::remaining_bits(Self) -> Int32
+pub fn BitReader::seek(Self, Int32) -> Unit
+pub fn BitReader::skip(Self, Int32) -> Unit
+pub fn BitReader::tell(Self) -> Int32
+pub fn BitReader::total_bits(Self) -> Int32
 
 pub struct Codebook {
-  dimensions : Int
-  entries : Int
-  lengths : Array[Int]
-  lookup_type : Int
+  dimensions : Int32
+  entries : Int32
+  lengths : Array[Int32]
+  lookup_type : Int32
   min_value : Float
   delta_value : Float
-  value_bits : Int
-  sequence_flag : Int
-  multiplicands : Array[Int]
+  value_bits : Int32
+  sequence_flag : Int32
+  multiplicands : Array[Int32]
   multiplicands_f : Array[Float]
   huffman : HuffmanTable
 }
-pub fn Codebook::decode_scalar(Self, BitReader) -> Result[Int, String]
-pub fn Codebook::decode_vq(Self, BitReader, Array[Float], Int, Int) -> Result[Unit, String]
-pub fn Codebook::decode_vq_set(Self, BitReader, Array[Float], Int, Int) -> Result[Unit, String]
-pub fn Codebook::decode_vq_step(Self, BitReader, Array[Float], Int, Int, Int) -> Result[Unit, String]
+pub fn Codebook::decode_scalar(Self, BitReader) -> Result[Int32, String]
+pub fn Codebook::decode_vq(Self, BitReader, Array[Float], Int32, Int32) -> Result[Unit, String]
+pub fn Codebook::decode_vq_set(Self, BitReader, Array[Float], Int32, Int32) -> Result[Unit, String]
+pub fn Codebook::decode_vq_step(Self, BitReader, Array[Float], Int32, Int32, Int32) -> Result[Unit, String]
 pub fn Codebook::parse(BitReader) -> Result[Self, String]
 
 pub struct Decoder {
@@ -63,7 +63,7 @@ pub struct Decoder {
   window0 : Array[Float]
   window1 : Array[Float]
   previous_window : Array[Array[Float]]
-  previous_length : Array[Int]
+  previous_length : Array[Int32]
 }
 pub fn Decoder::decode_packet(Self, BitReader) -> Result[Array[Array[Float]], String]
 pub fn Decoder::new(VorbisInfo, VorbisSetup) -> Self
@@ -74,75 +74,75 @@ pub enum Floor {
 }
 
 pub struct Floor0 {
-  order : Int
-  rate : Int
-  bark_map_size : Int
-  amplitude_bits : Int
-  amplitude_offset : Int
-  books : Array[Int]
+  order : Int32
+  rate : Int32
+  bark_map_size : Int32
+  amplitude_bits : Int32
+  amplitude_offset : Int32
+  books : Array[Int32]
 }
 pub fn Floor0::decode(Self, BitReader, Array[Codebook]) -> Result[Array[Float]?, String]
 pub fn Floor0::parse(BitReader, Array[Codebook]) -> Result[Self, String]
-pub fn Floor0::synthesize(Self, Array[Float], Int) -> Array[Float]
+pub fn Floor0::synthesize(Self, Array[Float], Int32) -> Array[Float]
 
 pub struct Floor1 {
-  partitions : Int
-  partition_class_list : Array[Int]
-  class_dimensions : Array[Int]
-  class_subclasses : Array[Int]
-  class_masterbooks : Array[Int]
-  subclass_books : Array[Array[Int]]
-  multiplier : Int
-  rangebits : Int
-  x_list : Array[Int]
-  sorted_order : Array[Int]
-  neighbors : Array[Array[Int]]
+  partitions : Int32
+  partition_class_list : Array[Int32]
+  class_dimensions : Array[Int32]
+  class_subclasses : Array[Int32]
+  class_masterbooks : Array[Int32]
+  subclass_books : Array[Array[Int32]]
+  multiplier : Int32
+  rangebits : Int32
+  x_list : Array[Int32]
+  sorted_order : Array[Int32]
+  neighbors : Array[Array[Int32]]
 }
-pub fn Floor1::decode(Self, BitReader, Array[Codebook]) -> Result[Array[Int], String]
+pub fn Floor1::decode(Self, BitReader, Array[Codebook]) -> Result[Array[Int32], String]
 pub fn Floor1::parse(BitReader) -> Result[Self, String]
-pub fn Floor1::synthesize(Self, Array[Int], Int) -> Array[Float]
+pub fn Floor1::synthesize(Self, Array[Int32], Int32) -> Array[Float]
 
 pub struct HuffmanTable {
-  codewords : Array[UInt]
-  lengths : Array[Int]
-  symbols : Array[Int]
+  codewords : Array[UInt32]
+  lengths : Array[Int32]
+  symbols : Array[Int32]
 }
-pub fn HuffmanTable::build(Array[Int]) -> Result[Self, String]
-pub fn HuffmanTable::decode(Self, BitReader) -> Result[Int, String]
+pub fn HuffmanTable::build(Array[Int32]) -> Result[Self, String]
+pub fn HuffmanTable::decode(Self, BitReader) -> Result[Int32, String]
 
 pub struct Mapping {
-  submaps : Int
-  coupling_steps : Int
-  magnitude : Array[Int]
-  angle : Array[Int]
-  mux : Array[Int]
-  time_config : Array[Int]
-  floor : Array[Int]
-  residue : Array[Int]
+  submaps : Int32
+  coupling_steps : Int32
+  magnitude : Array[Int32]
+  angle : Array[Int32]
+  mux : Array[Int32]
+  time_config : Array[Int32]
+  floor : Array[Int32]
+  residue : Array[Int32]
 }
-pub fn Mapping::parse(BitReader, Int) -> Result[Self, String]
+pub fn Mapping::parse(BitReader, Int32) -> Result[Self, String]
 
 pub struct Mode {
-  blockflag : Int
-  windowtype : Int
-  transformtype : Int
-  mapping : Int
+  blockflag : Int32
+  windowtype : Int32
+  transformtype : Int32
+  mapping : Int32
 }
 
 pub struct OggPage {
   data : Bytes
-  offset : Int
-  header_type : Int
+  offset : Int32
+  header_type : Int32
   granule_position : Int64
-  serial_number : UInt
-  page_sequence : UInt
-  checksum : UInt
-  n_segments : Int
-  body_len : Int
+  serial_number : UInt32
+  page_sequence : UInt32
+  checksum : UInt32
+  n_segments : Int32
+  body_len : Int32
 }
-pub fn OggPage::parse(Bytes, Int) -> Result[Self, String]
-pub fn OggPage::segment_len(Self, Int) -> Int
-pub fn OggPage::total_size(Self) -> Int
+pub fn OggPage::parse(Bytes, Int32) -> Result[Self, String]
+pub fn OggPage::segment_len(Self, Int32) -> Int32
+pub fn OggPage::total_size(Self) -> Int32
 
 type PacketAssembler
 pub fn PacketAssembler::has_partial(Self) -> Bool
@@ -150,16 +150,16 @@ pub fn PacketAssembler::new() -> Self
 pub fn PacketAssembler::push_page(Self, OggPage) -> Array[Bytes]
 
 pub struct Residue {
-  residue_type : Int
-  begin : Int
-  end : Int
-  partition_size : Int
-  classifications : Int
-  classbook : Int
-  cascade : Array[Int]
-  residue_books : Array[Array[Int]]
+  residue_type : Int32
+  begin : Int32
+  end : Int32
+  partition_size : Int32
+  classifications : Int32
+  classbook : Int32
+  cascade : Array[Int32]
+  residue_books : Array[Array[Int32]]
 }
-pub fn Residue::decode(Self, BitReader, Array[Codebook], Array[Array[Float]], Array[Int], Int) -> Result[Unit, String]
+pub fn Residue::decode(Self, BitReader, Array[Codebook], Array[Array[Float]], Array[Int32], Int32) -> Result[Unit, String]
 pub fn Residue::parse(BitReader) -> Result[Self, String]
 
 pub struct VorbisComment {
@@ -171,10 +171,10 @@ pub fn VorbisComment::get_all(Self, String) -> Array[String]
 pub fn VorbisComment::parse(Bytes) -> Result[Self, String]
 
 pub struct VorbisInfo {
-  channels : Int
-  sample_rate : Int
-  blocksize0 : Int
-  blocksize1 : Int
+  channels : Int32
+  sample_rate : Int32
+  blocksize0 : Int32
+  blocksize1 : Int32
 }
 pub fn VorbisInfo::parse(Bytes) -> Result[Self, String]
 
@@ -185,19 +185,19 @@ pub struct VorbisSetup {
   mappings : Array[Mapping]
   modes : Array[Mode]
 }
-pub fn VorbisSetup::parse(Bytes, Int) -> Result[Self, String]
+pub fn VorbisSetup::parse(Bytes, Int32) -> Result[Self, String]
 
 pub struct VorbisStream {
   // private fields
 }
-pub fn VorbisStream::channels(Self) -> Int
+pub fn VorbisStream::channels(Self) -> Int32
 pub fn VorbisStream::granule_position(Self) -> Int64
 pub fn VorbisStream::is_ready(Self) -> Bool
 pub fn VorbisStream::metadata(Self) -> VorbisComment?
 pub fn VorbisStream::new() -> Self
 pub fn VorbisStream::pcm(Self) -> Array[Array[Float]]
 pub fn VorbisStream::push_page(Self, OggPage) -> Result[Unit, String]
-pub fn VorbisStream::sample_rate(Self) -> Int
+pub fn VorbisStream::sample_rate(Self) -> Int32
 pub fn VorbisStream::trim_to_granule(Self) -> Unit
 
 // Type aliases

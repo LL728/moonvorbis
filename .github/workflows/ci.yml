@@ -35,6 +35,13 @@ jobs:
       - name: 检查
         run: moon check --target wasm-gc --deny-warn
 
+      # 公开接口快照必须是 `moon info` 的不动点 —— 接口变更只能体现为
+      # pkg.generated.mbti 的显式 diff，不能悄悄漂移。
+      - name: 接口快照（moon info）
+        run: |
+          moon info
+          git diff --exit-code
+
       - name: 构建
         run: moon build --target wasm-gc
 
