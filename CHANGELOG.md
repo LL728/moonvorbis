@@ -3,6 +3,16 @@
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。版本号与日期以
 [mooncakes.io](https://mooncakes.io/docs/LL728/moonvorbis) 上的发布记录为准。
 
+## [0.1.11] - 2026-12-08
+
+### 修复
+
+- **`moon.pkg` 未声明包类型，新版 moon 拒绝检查**。2026-12-08 的 CI 安装最新版
+  工具链后在 `moon check` 阶段报 `Package manifest moon.pkg configures link
+  without declaring pkgtype`。本包是被依赖的库（同时导出 wasm 入口），补
+  `pkgtype(kind: "library")`。0.1.10 的包内仍是旧清单，故单独发一版保证注册表
+  产物与仓库一致；wasm 字节与 0.1.10 完全相同。
+
 ## [0.1.10] - 2026-12-08
 
 ### 修复
