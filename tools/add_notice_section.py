@@ -3,9 +3,11 @@
 
 ## 为什么需要它
 
-`demo/moonvorbis.wasm` 是二进制再分发物，静态链接了 MoonBit core 中源自 fdlibm
-（Sun Microsystems，经 V8 转写）的 `exp`。fdlibm 许可要求「notice is preserved」，
-V8 的 BSD 条款要求「二进制分发须在文档中复现版权声明与免责声明」。仅在仓库里放
+`demo/moonvorbis.wasm` 是二进制再分发物，静态链接了 MoonBit core 的 math / buffer /
+encoding：core 的 NOTICE 载有 International Digital Economy Academy 归属，其
+`exp` 等数学函数又源自 fdlibm（Sun Microsystems，经 V8 转写）。fdlibm 许可要求
+「notice is preserved」，V8 的 BSD 条款要求「二进制分发须在文档中复现版权声明与
+免责声明」，Apache-2.0 §4(d) 要求 NOTICE 中的归属声明整体随附。仅在仓库里放
 `THIRD_PARTY_NOTICES.md` 只覆盖源码分发；二进制本体也需带可机读的指引，否则
 下游拿走单个 .wasm 时无从得知义务。
 
@@ -29,6 +31,8 @@ SECTION_NAME = b"third_party_notices"
 
 NOTICE = (
     b"moonvorbis third-party notices. "
+    b"This product includes software developed at "
+    b"International Digital Economy Academy (https://www.idea.edu.cn/). "
     b"This binary statically links fdlibm-derived math from MoonBit core. "
     b"Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. "
     b"Developed at SunSoft, a Sun Microsystems, Inc. business. "
@@ -113,6 +117,8 @@ def verify(path):
                     b"Sun Microsystems",
                     b"this notice is preserved",
                     b"THIRD_PARTY_NOTICES.md",
+                    b"International Digital Economy Academy",
+                    b"idea.edu.cn",
                 ]
                 missing = [c.decode() for c in checks if c not in body]
                 if missing:

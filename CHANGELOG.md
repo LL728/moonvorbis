@@ -3,6 +3,27 @@
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。版本号与日期以
 [mooncakes.io](https://mooncakes.io/docs/LL728/moonvorbis) 上的发布记录为准。
 
+## [0.1.10] - 2026-12-08
+
+### 修复
+
+- **第三方声明遗漏 core NOTICE 首段的机构归属**。`moonbitlang/core` 的 NOTICE 第 1–2 行
+  载明 “This product includes software developed at International Digital Economy
+  Academy (https://www.idea.edu.cn/).”，此前 `THIRD_PARTY_NOTICES.md` 与 wasm 内的
+  `third_party_notices` 段只复现了该文件第 4 行起的 fdlibm / V8 段落，把首段当作
+  core 自身署名跳过。Apache-2.0 §4(d) 要求 Derivative Works 随附 NOTICE 中的**全部**
+  归属声明，不得挑选，故补齐：
+  - `THIRD_PARTY_NOTICES.md` 在「1. MoonBit 标准库 moonbitlang/core」下新增
+    「1.1 机构归属」，原文照录该两行并说明适用依据；原 fdlibm / 其他归属顺延为
+    1.2 / 1.3。
+  - `tools/add_notice_section.py` 的 `NOTICE` 常量在首句后追加同样两行，注入段从
+    527 字节增至约 640 字节；`--verify` 增加 `International Digital Economy
+    Academy` 与 `idea.edu.cn` 两项检查。
+  - CI 的「第三方声明随附义务」步骤增加三条断言（文档两处、脚本一处），防止归属
+    再次被静默删除。
+- 重建 `demo/moonvorbis.wasm` 并重注入声明段。本次为零代码改动：`demo/sample.ogg`
+  解码输出的 SHA-256 仍为 `8aee7414…605ae`、176444 字节。
+
 ## [0.1.9] - 2026-12-06
 
 ### 修复

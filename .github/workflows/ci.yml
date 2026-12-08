@@ -79,6 +79,10 @@ jobs:
           grep -q "is preserved" THIRD_PARTY_NOTICES.md
           grep -q "Redistribution and use in source and binary forms" THIRD_PARTY_NOTICES.md
           grep -q "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS" THIRD_PARTY_NOTICES.md
+          # core NOTICE 首段的机构归属（Apache-2.0 §4(d)：NOTICE 须整体随附）
+          grep -q "International Digital Economy" THIRD_PARTY_NOTICES.md
+          grep -q "idea.edu.cn" THIRD_PARTY_NOTICES.md
+          grep -q "idea.edu.cn" tools/add_notice_section.py
           # 引入 fdlibm 衍生实现的源文件必须被点名，防止义务来源被悄悄抹掉
           for f in floor0.mbt window.mbt mdct.mbt codebook.mbt; do
             grep -q "$f" THIRD_PARTY_NOTICES.md

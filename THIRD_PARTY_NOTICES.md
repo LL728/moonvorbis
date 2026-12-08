@@ -49,7 +49,19 @@ for v in (
   `buffer`、`encoding/base64`、`encoding/utf8`）
 - 其 NOTICE 文件载明下列归属，随本文件一并复现。
 
-### 1.1 fdlibm（Sun Microsystems）—— 经 V8 / FreeBSD 转写
+### 1.1 机构归属（International Digital Economy Academy）
+
+core 的 NOTICE 首段原文：
+
+```
+This product includes software developed at
+International Digital Economy Academy (https://www.idea.edu.cn/).
+```
+
+本项目 wasm 静态链接了 core 的 math / buffer / encoding，按 Apache-2.0 §4(d)
+随附此归属——NOTICE 中的归属声明须整体保留，不得只挑选与某个第三方许可相关的段落。
+
+### 1.2 fdlibm（Sun Microsystems）—— 经 V8 / FreeBSD 转写
 
 MoonBit core 的 `math/exp.mbt`（core NOTICE 中记作 `double/exp.mbt`）、
 `math/pow_nonjs.mbt`、`math/hypot.mbt` 改编自 V8，V8 又改编自 fdlibm；
@@ -100,7 +112,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 1.2 其他 core 归属（本项目未链接，列出以示完整）
+### 1.3 其他 core 归属（本项目未链接，列出以示完整）
 
 MoonBit core NOTICE 另载明 `random`（Go `math/rand/v2`）、`internal/strconv`
 （Go 1.26.2）、`bigint`（Go `math/big`）等来源，均为 Go Authors BSD 三条款。
