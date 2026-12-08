@@ -9,6 +9,10 @@ import {
   "moonbitlang/core/test",
 } for "wbtest"
 
+// 本包是被依赖的库（同时导出 wasm 入口）；显式声明 pkgtype，
+// 新版 moon 要求配置 link 时必须写明包类型。
+pkgtype(kind: "library")
+
 options(
   link: {
     "wasm-gc": {
