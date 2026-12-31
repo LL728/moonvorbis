@@ -8,21 +8,21 @@
 /// 依次消费 identification / comment / setup 三个 header packet，之后的 packet 视为音频帧。
 /// 内部状态一律私有：`push_page` 逐步推进的状态机有先后依赖（header 未就绪就读不了
 /// PCM），字段放开写会让外部绕过这个次序。读取统一走下面的访问器。
-pub struct VorbisStream {
-  priv assembler : PacketAssembler
-  priv mut header_state : Int32
-  priv mut info : VorbisInfo?
-  priv mut comment : VorbisComment?
+struct VorbisStream {
+  assembler : PacketAssembler
+  mut header_state : Int32
+  mut info : VorbisInfo?
+  mut comment : VorbisComment?
   // setup 不在流上留存：解析完即交给 Decoder，此后不再需要。
-  priv mut decoder : Decoder?
-  priv pcm : Array[Array[Float]]
+  mut decoder : Decoder?
+  pcm : Array[Array[Float]]
   // 已见到的最大 granule position，即流中合法的 PCM 帧总数。-1 表示未见到。
-  priv mut last_granule : Int64
+  mut last_granule : Int64
   // 第一个逻辑流的 serial number；None 表示还没喂过页。
-  priv mut serial : UInt32?
+  mut serial : UInt32?
   // 第一个逻辑流是否已结束。置位后 push_page 直接忽略后续页：
   // README 约定「遇到第二个逻辑流按单流处理」，只解第一个流。
-  priv mut finished : Bool
+  mut finished : Bool
 }
 
 ///|

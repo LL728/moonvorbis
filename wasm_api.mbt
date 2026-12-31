@@ -6,6 +6,7 @@
 ///|
 /// 解码 base64 编码的 OGG 数据，返回 base64 编码的 16-bit PCM WAV。
 /// 解码失败返回空字符串，调用方据此判断是否成功。
+#export_name("decode_ogg_base64")
 pub fn decode_ogg_base64(ogg_b64 : String) -> String {
   try {
     let ogg = @base64.decode(ogg_b64)

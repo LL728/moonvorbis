@@ -20,6 +20,13 @@
   解码行为不变（`demo/sample.ogg` 输出 SHA-256 仍为 `8aee7414…605ae`）。
 - CI 的「第三方声明随附义务」步骤增加 NOTICE 全文关键字、demo 副本 `cmp`
   以及 wasm 内嵌全文校验，防止任一载体回退。
+- **适配新版 moon 工具链（0.1.20261218）**：`link.wasm-gc.exports` 已被弃用，
+  根包改为 `pkgtype(kind: "foreign_library")` 并在 `decode_ogg_base64` 上使用
+  `#export_name("decode_ogg_base64")`；`VorbisStream` 改用不透明类型声明
+  （去掉 `pub`/`priv` 修饰），`moon info` 生成的接口快照同步更新；按新版工具链
+  重新构建 `demo/moonvorbis.wasm` 并注入完整 NOTICE 段（76255 字节）。
+  `moon fmt --check`、`moon check --target wasm-gc --deny-warn` 通过，
+  wasm-gc 与 js 均 92/92，`demo/sample.ogg` 解码结果 SHA-256 不变。
 
 ## [0.1.11] - 2026-12-08
 
@@ -231,4 +238,3 @@
 [0.1.2]: https://github.com/LL728/moonvorbis/releases/tag/v0.1.2
 [0.1.1]: https://mooncakes.io/docs/LL728/moonvorbis
 [0.1.0]: https://mooncakes.io/docs/LL728/moonvorbis
-

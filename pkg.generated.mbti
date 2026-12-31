@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "LL728/moonvorbis"
 
 // Values
@@ -187,9 +187,7 @@ pub struct VorbisSetup {
 }
 pub fn VorbisSetup::parse(Bytes, Int32) -> Result[Self, String]
 
-pub struct VorbisStream {
-  // private fields
-}
+type VorbisStream
 pub fn VorbisStream::channels(Self) -> Int32
 pub fn VorbisStream::granule_position(Self) -> Int64
 pub fn VorbisStream::is_ready(Self) -> Bool

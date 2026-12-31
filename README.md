@@ -283,7 +283,7 @@ python -m http.server 8000
 
 | 项 | 要求 |
 | --- | --- |
-| MoonBit | 本地实测 0.1.20261104；CI 装最新版。`moon.mod` 依赖 `moonbitlang/x@0.5.5` |
+| MoonBit | 本地实测 0.1.20261218；CI 装最新版。`moon.mod` 依赖 `moonbitlang/x@0.5.5` |
 | 后端 | `wasm-gc`（`preferred_target`）与 `js` 均实测通过；`native` 需自备 C 工具链，CI 覆盖 |
 | 浏览器 | 需 WebAssembly JS String Builtins：Chrome / Edge 130+、Firefox 134+；Safari 不支持 |
 | Python（仅验证脚本） | 3.10+，需 `numpy` 与 `soundfile` |

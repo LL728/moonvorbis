@@ -9,15 +9,11 @@ import {
   "moonbitlang/core/test",
 } for "wbtest"
 
-// 本包是被依赖的库（同时导出 wasm 入口）；显式声明 pkgtype，
-// 新版 moon 要求配置 link 时必须写明包类型。
-pkgtype(kind: "library")
+// 本包同时向宿主导出 wasm 入口 decode_ogg_base64。
+// 新版 moon 用 export_name 属性替代 link.wasm-gc.exports，
+// 而 export_name 只允许出现在 foreign_library 包中。
+pkgtype(kind: "foreign_library")
 
 options(
-  link: {
-    "wasm-gc": {
-      "exports": [ "decode_ogg_base64" ],
-      "use-js-builtin-string": true,
-    },
-  },
+  link: { "wasm-gc": { "use-js-builtin-string": true } },
 )
