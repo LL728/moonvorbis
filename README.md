@@ -140,6 +140,7 @@ python tools/make_demo_gif.py
 # 重新生成 demo/moonvorbis.wasm（仓库内已附带一份）
 moon build --target wasm-gc --release
 cp _build/wasm-gc/release/build/moonvorbis.wasm demo/
+python tools/add_notice_section.py demo/moonvorbis.wasm
 
 python -m http.server
 # 打开 http://localhost:8000/demo/
@@ -333,10 +334,15 @@ fdlibm 的许可条件是「notice is preserved」，V8 的 BSD-3-Clause 要求�
 
 因此：
 
-- **仓库根目录的 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 载有 fdlibm、
-  V8、MoonBit core 的版权声明与许可全文**，分发 wasm 时必须一并提供；
+- **仓库根目录 [NOTICE](NOTICE) 原样复现了 `moonbitlang/core` 的 NOTICE 全文**
+  （固定来源 commit `a17e86dcb672278329f5aac2f86e8605448de1de`），含首段
+  IDEA 机构归属与 fdlibm / V8 / musl / FreeBSD 等全部归属声明；
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 给出逐项说明与许可全文，并收录
+  同一份 NOTICE 原文；`demo/` 目录下另放有逐字节一致的 `demo/NOTICE`、
+  `demo/THIRD_PARTY_NOTICES.md`，与 `demo/moonvorbis.wasm` 同目录随附。
+  分发 wasm 时必须一并提供这些声明；
 - wasm 二进制末尾附有名为 `third_party_notices` 的 WebAssembly 自定义段，
-  内含指向该文件的机读指引，可用
+  **内嵌 NOTICE 全文**（不是仅指向外部文件的指针），可用
   `python tools/add_notice_section.py --verify demo/moonvorbis.wasm` 复核；
 - 重新构建 wasm 后必须执行一次
   `python tools/add_notice_section.py demo/moonvorbis.wasm`
@@ -356,4 +362,3 @@ fdlibm 的许可条件是「notice is preserved」，V8 的 BSD-3-Clause 要求�
 
 `tools/vorbisgen.py` 及各 sweep 脚本直接按 Vorbis I 规范拼接比特流，所生成的测试流
 不派生于任何现有素材。
-

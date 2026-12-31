@@ -3,6 +3,24 @@
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。版本号与日期以
 [mooncakes.io](https://mooncakes.io/docs/LL728/moonvorbis) 上的发布记录为准。
 
+## [0.1.12] - 2027-01-01
+
+### 修复
+
+- **第三方声明完整履行上游 NOTICE 随附义务（Apache-2.0 §4(d)）**。在 0.1.10 补齐
+  core NOTICE 首段 IDEA 机构归属之后，进一步把 `moonbitlang/core` 在
+  commit `a17e86dcb672278329f5aac2f86e8605448de1de` 的 NOTICE **全文**原样引入
+  仓库根目录 `NOTICE`，`THIRD_PARTY_NOTICES.md` 同步收录全文并说明各载体；
+  `demo/` 目录放置逐字节一致的 `demo/NOTICE`、`demo/THIRD_PARTY_NOTICES.md`，
+  演示页与网站页脚直接链接。
+- `tools/add_notice_section.py` 改为在 `demo/moonvorbis.wasm` 的
+  `third_party_notices` 自定义段内**内嵌 NOTICE 全文**（含 IDEA 归属及 fdlibm /
+  V8 / Go / musl / Arm / FreeBSD / Orson Peters 全部段落），不再只放指向外部文件的
+  摘要；`--verify` 逐字校验内嵌内容与根目录 `NOTICE` 一致。重新注入 wasm，
+  解码行为不变（`demo/sample.ogg` 输出 SHA-256 仍为 `8aee7414…605ae`）。
+- CI 的「第三方声明随附义务」步骤增加 NOTICE 全文关键字、demo 副本 `cmp`
+  以及 wasm 内嵌全文校验，防止任一载体回退。
+
 ## [0.1.11] - 2026-12-08
 
 ### 修复
@@ -213,5 +231,4 @@
 [0.1.2]: https://github.com/LL728/moonvorbis/releases/tag/v0.1.2
 [0.1.1]: https://mooncakes.io/docs/LL728/moonvorbis
 [0.1.0]: https://mooncakes.io/docs/LL728/moonvorbis
-
 

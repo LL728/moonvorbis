@@ -83,6 +83,16 @@ jobs:
           grep -q "International Digital Economy" THIRD_PARTY_NOTICES.md
           grep -q "idea.edu.cn" THIRD_PARTY_NOTICES.md
           grep -q "idea.edu.cn" tools/add_notice_section.py
+          # NOTICE 全文随附（上游原文原样复现），且 demo/ 同目录副本逐字节一致
+          test -f NOTICE
+          test -f demo/NOTICE
+          cmp NOTICE demo/NOTICE
+          cmp THIRD_PARTY_NOTICES.md demo/THIRD_PARTY_NOTICES.md
+          for s in "International Digital Economy Academy" "Sun Microsystems" \
+                   "V8 project authors" "musl" "FreeBSD Project" "Orson Peters"; do
+            grep -q "$s" NOTICE
+          done
+          grep -q "International Digital Economy Academy" demo/THIRD_PARTY_NOTICES.md
           # 引入 fdlibm 衍生实现的源文件必须被点名，防止义务来源被悄悄抹掉
           for f in floor0.mbt window.mbt mdct.mbt codebook.mbt; do
             grep -q "$f" THIRD_PARTY_NOTICES.md
